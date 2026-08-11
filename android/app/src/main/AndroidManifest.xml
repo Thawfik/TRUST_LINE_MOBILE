@@ -1,8 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Accès réseau : l'application interroge l'API Trustline. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Mode Vigie : la reconnaissance vocale tourne sur l'appareil, aucun
+         audio n'est enregistré ni transmis. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+
     <application
-        android:label="trust_line"
+        android:label="TRUSTLINE"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -40,6 +47,11 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Requis par speech_to_text pour détecter le moteur de reconnaissance
+             vocale installé sur l'appareil (Mode Vigie). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
     </queries>
 </manifest>

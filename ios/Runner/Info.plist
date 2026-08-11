@@ -7,7 +7,11 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Trust Line</string>
+	<string>TRUSTLINE</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Le Mode Vigie analyse un appel sur votre téléphone pour vous alerter des tentatives d'arnaque. Aucun son n'est enregistré ni transmis.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>La reconnaissance vocale sert au Mode Vigie à repérer les phrases typiques des arnaques. Le traitement reste sur votre appareil.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

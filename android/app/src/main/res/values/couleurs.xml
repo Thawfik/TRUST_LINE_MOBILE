@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Couleurs de marque côté natif. Elles doivent rester alignées sur
+     lib/theme/palette.dart. -->
+<resources>
+    <color name="encre">#0B1F3A</color>
+    <color name="encre_profonde">#071426</color>
+    <color name="vert_signal">#20C77A</color>
+    <color name="fond_application">#F3F6FB</color>
+</resources>
