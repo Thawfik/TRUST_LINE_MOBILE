@@ -131,6 +131,8 @@ class _ProfilCharge extends ConsumerWidget {
           titre: 'Ce que nous ne faisons pas',
         ),
         const SizedBox(height: 14),
+        const _ReglageAnalyseVigie(),
+        const SizedBox(height: 12),
         const _CarteConfidentialite(),
         const SizedBox(height: 22),
         const TitreSection(sourcil: 'Technique', titre: 'Application'),
@@ -327,6 +329,53 @@ class _Tuile extends StatelessWidget {
             const Icon(Icons.chevron_right_rounded, color: Palette.texteFaible),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Interrupteur de l'analyse approfondie du Mode Vigie.
+///
+/// Le consentement se donne dans le Mode Vigie ; il doit pouvoir se reprendre
+/// ailleurs — un consentement qu'on ne peut plus retirer n'en est pas un.
+class _ReglageAnalyseVigie extends ConsumerStatefulWidget {
+  const _ReglageAnalyseVigie();
+
+  @override
+  ConsumerState<_ReglageAnalyseVigie> createState() =>
+      _ReglageAnalyseVigieState();
+}
+
+class _ReglageAnalyseVigieState extends ConsumerState<_ReglageAnalyseVigie> {
+  @override
+  Widget build(BuildContext context) {
+    final consentement = ref.read(consentementVigieProvider);
+    final actif = consentement.accorde ?? false;
+
+    return Carte(
+      rembourrage: const EdgeInsets.fromLTRB(18, 6, 10, 6),
+      enfant: SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        value: actif,
+        activeThumbColor: Palette.accentSombre,
+        title: Text('Analyse approfondie du Mode Vigie', style: Typo.carteTitre),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            actif
+                ? 'La transcription des appels est confrontée au modèle '
+                    'Trustline, puis abandonnée sans être enregistrée.'
+                : 'Tout reste sur votre téléphone. La détection ne reconnaît '
+                    'alors que des formulations exactes.',
+            style: Typo.micro,
+          ),
+        ),
+        onChanged: (valeur) async {
+          valeur
+              ? await consentement.accorder()
+              : await consentement.refuser();
+          if (mounted) setState(() {});
+        },
       ),
     );
   }

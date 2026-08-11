@@ -21,9 +21,10 @@ flutter run
 
 ### Choisir l'API à interroger
 
-Par défaut l'application vise la machine hôte : `10.0.2.2:8000` depuis un
-émulateur Android, `127.0.0.1:8000` ailleurs. Pour pointer ailleurs (téléphone
-physique sur le réseau local, serveur de recette) :
+Par défaut l'application vise la machine de développement : `10.127.93.86:8000`
+sur Android (PC sur le Wi-Fi local), `127.0.0.1:8000` ailleurs. Cette adresse
+change avec le réseau — plutôt que d'éditer `lib/core/config.dart`, surchargez-la
+au build :
 
 ```bash
 flutter run --dart-define=API_URL=http://192.168.1.20:8000/api

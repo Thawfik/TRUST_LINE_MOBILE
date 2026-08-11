@@ -20,12 +20,12 @@ class Config {
     return _sansSlashFinal(_urlParDefaut);
   }
 
-  /// L'émulateur Android atteint la machine hôte via 10.0.2.2 ; partout
-  /// ailleurs (iOS, bureau, web) c'est bien localhost.
+  /// Un téléphone Android physique atteint le PC par son adresse sur le
+  /// réseau local ; partout ailleurs (iOS, bureau, web) c'est bien localhost.
   static String get _urlParDefaut {
     if (kIsWeb) return 'http://127.0.0.1:8000/api';
     try {
-      if (Platform.isAndroid) return 'http://10.0.2.2:8000/api';
+      if (Platform.isAndroid) return 'http://10.127.93.86:8000/api';
     } catch (_) {
       // Platform indisponible : on retombe sur localhost.
     }

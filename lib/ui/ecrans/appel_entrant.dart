@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,14 +16,16 @@ import '../composants/marque.dart';
 
 /// Alerte d'appel entrant.
 ///
-/// Reproduit ce que verra l'utilisateur quand un numéro signalé l'appellera :
-/// un plein écran coloré par le niveau de risque, deux gestes possibles. Le
-/// verdict vient de l'API, pas d'un scénario écrit d'avance.
+/// Quand Trustline est le filtre d'appels du téléphone, le numéro arrive tout
+/// seul : l'utilisateur n'a rien à recopier, il voit le verdict pendant que le
+/// téléphone sonne. C'est la promesse du service, et ce que fait un
+/// identifiant d'appelant.
 ///
-/// Dans la version native Android, cet écran sera déclenché par le
-/// `CallScreeningService` avec le numéro de l'appel entrant.
+/// La saisie manuelle subsiste comme repli, pour les appareils qui ne savent
+/// pas filtrer (Android antérieur à 10, iOS) ou quand l'utilisateur a refusé
+/// le rôle. Elle n'est plus le chemin normal.
 class EcranAppelEntrant extends ConsumerStatefulWidget {
-  /// Numéro de l'appel, quand il est déjà connu.
+  /// Numéro de l'appel, quand il est déjà connu (lien profond, test).
   final String? numero;
 
   const EcranAppelEntrant({super.key, this.numero});
@@ -30,15 +34,31 @@ class EcranAppelEntrant extends ConsumerStatefulWidget {
   ConsumerState<EcranAppelEntrant> createState() => _EcranAppelEntrantState();
 }
 
-class _EcranAppelEntrantState extends ConsumerState<EcranAppelEntrant> {
+class _EcranAppelEntrantState extends ConsumerState<EcranAppelEntrant>
+    with WidgetsBindingObserver {
   late final TextEditingController _saisie =
       TextEditingController(text: widget.numero ?? '');
+
+  StreamSubscription<String>? _abonnement;
+
   Verdict? _verdict;
   bool _chargement = false;
+
+  /// `null` tant que l'état du filtrage n'est pas connu : l'écran ne doit pas
+  /// afficher « activez le filtrage » avant d'avoir vérifié qu'il ne l'est pas.
+  bool? _filtragePrisEnCharge;
+  bool _filtrageActif = false;
+
+  /// Passe à vrai quand l'utilisateur choisit d'entrer le numéro à la main
+  /// alors que le filtrage serait possible.
+  bool _saisieForcee = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _initialiserFiltrage();
+
     if (widget.numero != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _verifier());
     }
@@ -46,8 +66,64 @@ class _EcranAppelEntrantState extends ConsumerState<EcranAppelEntrant> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _abonnement?.cancel();
     _saisie.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState etat) {
+    // L'utilisateur peut accorder le rôle depuis les réglages système : on
+    // revérifie au retour plutôt que de se fier au résultat de la demande.
+    if (etat == AppLifecycleState.resumed) _rafraichirEtatFiltrage();
+  }
+
+  Future<void> _initialiserFiltrage() async {
+    final filtrage = ref.read(filtrageAppelsProvider);
+    final prisEnCharge = await filtrage.estPrisEnCharge();
+    final actif = prisEnCharge && await filtrage.filtrageActif();
+    if (!mounted) return;
+
+    setState(() {
+      _filtragePrisEnCharge = prisEnCharge;
+      _filtrageActif = actif;
+    });
+
+    if (!actif) return;
+    _abonnement = filtrage.appelsEntrants.listen(_surAppelEntrant);
+
+    // L'application a pu être ouverte alors que le téléphone sonnait déjà :
+    // le flux n'aurait alors rien émis.
+    if (widget.numero == null) {
+      final enAttente = await filtrage.dernierNumero();
+      if (enAttente != null && mounted) _surAppelEntrant(enAttente);
+    }
+  }
+
+  Future<void> _rafraichirEtatFiltrage() async {
+    final filtrage = ref.read(filtrageAppelsProvider);
+    if (!(await filtrage.estPrisEnCharge())) return;
+
+    final actif = await filtrage.filtrageActif();
+    if (!mounted || actif == _filtrageActif) return;
+
+    setState(() => _filtrageActif = actif);
+    if (actif && _abonnement == null) {
+      _abonnement = filtrage.appelsEntrants.listen(_surAppelEntrant);
+    }
+  }
+
+  void _surAppelEntrant(String numero) {
+    _saisie.text = numero;
+    // Le numéro a fait son office : on ne le garde pas côté natif.
+    ref.read(filtrageAppelsProvider).oublierDernierNumero();
+    _verifier();
+  }
+
+  Future<void> _activerFiltrage() async {
+    await ref.read(filtrageAppelsProvider).demanderActivation();
+    // Le retour au premier plan déclenchera _rafraichirEtatFiltrage().
   }
 
   Future<void> _verifier() async {
@@ -77,32 +153,234 @@ class _EcranAppelEntrantState extends ConsumerState<EcranAppelEntrant> {
   @override
   Widget build(BuildContext context) {
     final verdict = _verdict;
-    return verdict == null
-        ? _Saisie(
-            controleur: _saisie,
-            chargement: _chargement,
-            onVerifier: _verifier,
-          )
-        : _Alerte(
-            verdict: verdict,
-            onNouvelleRecherche: () => setState(() {
-              _verdict = null;
-              _saisie.clear();
-            }),
-          );
+    if (verdict != null) {
+      return _Alerte(
+        verdict: verdict,
+        onNouvelleRecherche: () => setState(() {
+          _verdict = null;
+          _saisie.clear();
+        }),
+      );
+    }
+
+    // Filtrage en place : plus rien à saisir, l'écran attend l'appel.
+    if (_filtrageActif && !_saisieForcee) {
+      return _EnVeille(
+        chargement: _chargement,
+        onSaisieManuelle: () => setState(() => _saisieForcee = true),
+      );
+    }
+
+    // Filtrage possible mais pas encore accordé : on le propose d'abord.
+    if ((_filtragePrisEnCharge ?? false) && !_saisieForcee) {
+      return _ProposerFiltrage(
+        onActiver: _activerFiltrage,
+        onSaisieManuelle: () => setState(() => _saisieForcee = true),
+      );
+    }
+
+    return _Saisie(
+      controleur: _saisie,
+      chargement: _chargement,
+      onVerifier: _verifier,
+      filtrageIndisponible: _filtragePrisEnCharge == false,
+    );
   }
 }
 
-/// Étape 1 : quel numéro appelle ?
+/// Trustline est le filtre d'appels : il n'y a plus rien à faire qu'attendre.
+class _EnVeille extends StatelessWidget {
+  final bool chargement;
+  final VoidCallback onSaisieManuelle;
+
+  const _EnVeille({required this.chargement, required this.onSaisieManuelle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appel entrant')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          Center(
+            child: Container(
+              width: 120,
+              height: 120,
+              decoration: const BoxDecoration(
+                color: Palette.surVoile,
+                shape: BoxShape.circle,
+              ),
+              child: chargement
+                  ? const Center(child: CircularProgressIndicator())
+                  : const Icon(Icons.verified_user_rounded,
+                      size: 58, color: Palette.sur),
+            ),
+          ),
+          const SizedBox(height: 26),
+          Text(
+            chargement ? 'Vérification en cours…' : 'Protection active',
+            textAlign: TextAlign.center,
+            style: Typo.affiche,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Trustline identifie désormais vos appels entrants. Dès qu\'un '
+            'numéro vous appelle, il est vérifié et le verdict s\'affiche '
+            'ici — vous n\'avez plus rien à saisir.',
+            textAlign: TextAlign.center,
+            style: Typo.corps,
+          ),
+          const SizedBox(height: 26),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Palette.surfaceCreuse,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.speaker_notes_off_outlined,
+                    size: 18, color: Palette.texteDoux),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Trustline ne bloque et ne rejette aucun appel : la '
+                    'décision de décrocher reste la vôtre. Le numéro n\'est '
+                    'conservé que le temps de la vérification.',
+                    style: Typo.micro,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Center(
+            child: TextButton.icon(
+              onPressed: onSaisieManuelle,
+              icon: const Icon(Icons.keyboard_alt_outlined, size: 18),
+              label: const Text('Vérifier un autre numéro'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Le téléphone sait filtrer, mais l'utilisateur ne l'a pas encore accordé.
+class _ProposerFiltrage extends StatelessWidget {
+  final VoidCallback onActiver;
+  final VoidCallback onSaisieManuelle;
+
+  const _ProposerFiltrage({
+    required this.onActiver,
+    required this.onSaisieManuelle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Appel entrant')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+        children: [
+          Text('Ne recopiez plus les numéros', style: Typo.affiche),
+          const SizedBox(height: 10),
+          Text(
+            'Autorisez Trustline à identifier vos appels : le numéro de '
+            'l\'appelant sera vérifié automatiquement, pendant que le '
+            'téléphone sonne.',
+            style: Typo.corps,
+          ),
+          const SizedBox(height: 24),
+          const _Argument(
+            icone: Icons.bolt_rounded,
+            titre: 'Immédiat',
+            texte: 'Le verdict arrive avant que vous ne décrochiez.',
+          ),
+          const _Argument(
+            icone: Icons.psychology_outlined,
+            titre: 'Plus que des signalements',
+            texte: 'Le numéro est confronté au modèle Trustline, pas seulement '
+                'à une liste noire.',
+          ),
+          const _Argument(
+            icone: Icons.phone_forwarded_rounded,
+            titre: 'Aucun appel bloqué',
+            texte: 'Trustline informe et vous laisse décider. Vos appels '
+                'continuent d\'arriver normalement.',
+          ),
+          const SizedBox(height: 22),
+          ElevatedButton.icon(
+            onPressed: onActiver,
+            icon: const Icon(Icons.shield_rounded, size: 20),
+            label: const Text('Activer l\'identification'),
+          ),
+          const SizedBox(height: 10),
+          Center(
+            child: TextButton(
+              onPressed: onSaisieManuelle,
+              child: const Text('Saisir un numéro à la place'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Argument extends StatelessWidget {
+  final IconData icone;
+  final String titre;
+  final String texte;
+
+  const _Argument({
+    required this.icone,
+    required this.titre,
+    required this.texte,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icone, size: 20, color: Palette.accentSombre),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(titre, style: Typo.carteTitre),
+                const SizedBox(height: 3),
+                Text(texte, style: Typo.petit),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Repli : quel numéro appelle ?
 class _Saisie extends StatelessWidget {
   final TextEditingController controleur;
   final bool chargement;
   final VoidCallback onVerifier;
 
+  /// Vrai quand l'appareil ne sait pas identifier les appels : le message
+  /// d'attente promettant une vérification automatique serait alors mensonger.
+  final bool filtrageIndisponible;
+
   const _Saisie({
     required this.controleur,
     required this.chargement,
     required this.onVerifier,
+    this.filtrageIndisponible = false,
   });
 
   @override
@@ -161,9 +439,14 @@ class _Saisie extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Sur Android, cette vérification se déclenchera '
-                    'automatiquement à chaque appel entrant une fois '
-                    'TRUSTLINE autorisé à filtrer les appels.',
+                    filtrageIndisponible
+                        ? 'Cet appareil ne permet pas à une application '
+                            'd\'identifier les appels entrants. La '
+                            'vérification automatique demande Android 10 ou '
+                            'plus récent.'
+                        : 'Vous pouvez laisser Trustline identifier vos '
+                            'appels : le numéro sera alors vérifié tout seul, '
+                            'sans que vous ayez à le recopier.',
                     style: Typo.micro,
                   ),
                 ),

@@ -3,11 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'core/consentement_vigie.dart';
 import 'core/identite_appareil.dart';
 import 'etat/fournisseurs.dart';
-
-
-
 import 'routage/routeur.dart';
 import 'theme/palette.dart';
 import 'theme/theme.dart';
@@ -31,10 +29,14 @@ Future<void> main() async {
   // L'identité anonyme est prête avant le premier widget : aucun écran n'a
   // ensuite à gérer son absence.
   final identite = await IdentiteAppareil.charger();
+  final consentementVigie = await ConsentementVigie.charger();
 
   runApp(
     ProviderScope(
-      overrides: [identiteProvider.overrideWithValue(identite)],
+      overrides: [
+        identiteProvider.overrideWithValue(identite),
+        consentementVigieProvider.overrideWithValue(consentementVigie),
+      ],
       child: const ApplicationTrustline(),
     ),
   );

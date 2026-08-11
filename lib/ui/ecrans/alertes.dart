@@ -106,6 +106,36 @@ class _Entete extends StatelessWidget {
   }
 }
 
+/// Icône + libellé d'une métadonnée de campagne (signalements, canal).
+///
+/// [mainAxisSize] réduit au minimum : posé dans un Wrap, l'élément doit
+/// mesurer exactement son contenu pour que le retour à la ligne soit juste.
+class _Meta extends StatelessWidget {
+  final IconData icone;
+  final String texte;
+
+  const _Meta({required this.icone, required this.texte});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icone, size: 14, color: Palette.texteFaible),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            texte,
+            style: Typo.micro,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _CarteAlerte extends StatelessWidget {
   final Alerte alerte;
 
@@ -120,16 +150,26 @@ class _CarteAlerte extends StatelessWidget {
         children: [
           Row(
             children: [
-              BadgeVerdict(niveau: alerte.niveau, compact: true),
-              if (alerte.epinglee) ...[
-                const SizedBox(width: 8),
-                const Etiquette(
-                  texte: 'À LA UNE',
-                  icone: Icons.push_pin_rounded,
-                  couleur: Palette.accentSombre,
+              // Les deux badges passent à la ligne plutôt que de pousser la
+              // date hors de la carte : à grande taille de police, « Élevé » +
+              // « À LA UNE » + la date ne tiennent pas côte à côte.
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    BadgeVerdict(niveau: alerte.niveau, compact: true),
+                    if (alerte.epinglee)
+                      const Etiquette(
+                        texte: 'À LA UNE',
+                        icone: Icons.push_pin_rounded,
+                        couleur: Palette.accentSombre,
+                      ),
+                  ],
                 ),
-              ],
-              const Spacer(),
+              ),
+              const SizedBox(width: 8),
               Text(Format.relative(alerte.dateDebut), style: Typo.micro),
             ],
           ),
@@ -164,28 +204,37 @@ class _CarteAlerte extends StatelessWidget {
           const SizedBox(height: 14),
           const Divider(height: 1),
           const SizedBox(height: 12),
-          Row(
+          // Métadonnées et action tiennent rarement sur une seule ligne : le
+          // libellé du canal est de longueur libre et « J'y ai été confronté »
+          // occupe déjà la moitié de la carte. On les empile donc, et le Wrap
+          // absorbe les libellés longs en repassant à la ligne.
+          Wrap(
+            spacing: 16,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Icon(Icons.flag_rounded,
-                  size: 14, color: Palette.texteFaible),
-              const SizedBox(width: 6),
-              Text('${alerte.nombreSignalements} signalements',
-                  style: Typo.micro),
-              const SizedBox(width: 16),
-              const Icon(Icons.route_rounded,
-                  size: 14, color: Palette.texteFaible),
-              const SizedBox(width: 6),
-              Expanded(child: Text(alerte.canalLibelle, style: Typo.micro)),
-              TextButton(
-                onPressed: () => context.push('/signaler'),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-                child: const Text('J\'y ai été confronté'),
+              _Meta(
+                icone: Icons.flag_rounded,
+                texte: '${alerte.nombreSignalements} signalements',
+              ),
+              _Meta(
+                icone: Icons.route_rounded,
+                texte: alerte.canalLibelle,
               ),
             ],
+          ),
+          const SizedBox(height: 4),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: () => context.push('/signaler'),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text('J\'y ai été confronté'),
+            ),
           ),
         ],
       ),

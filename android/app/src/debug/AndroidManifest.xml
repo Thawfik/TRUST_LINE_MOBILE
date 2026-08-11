@@ -4,4 +4,9 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Autorise le HTTP en clair vers le backend Django local. Debug seul :
+         la configuration n'existe pas dans les builds release. -->
+    <application
+        android:networkSecurityConfig="@xml/network_security_config" />
 </manifest>

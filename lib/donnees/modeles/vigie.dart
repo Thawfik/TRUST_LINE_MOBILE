@@ -69,6 +69,63 @@ class CatalogueVigie {
   }
 }
 
+/// Un élément de preuve derrière un verdict d'analyse approfondie.
+///
+/// Contrairement à [SignalVigie], il vient du serveur déjà évalué : le modèle
+/// peut désigner des indices absents du catalogue local.
+class IndiceVigie {
+  final String code;
+  final String libelle;
+  final int poids;
+  final String detail;
+
+  const IndiceVigie({
+    required this.code,
+    required this.libelle,
+    required this.poids,
+    required this.detail,
+  });
+
+  factory IndiceVigie.depuisJson(Map<String, dynamic> json) => IndiceVigie(
+        code: j.texte(json['code']),
+        libelle: j.texte(json['libelle']),
+        poids: j.entier(json['poids']),
+        detail: j.texte(json['detail']),
+      );
+}
+
+/// Verdict rendu par le modèle sur la transcription d'un appel en cours.
+class AnalyseVigie {
+  final int score;
+  final NiveauRisque niveau;
+  final List<IndiceVigie> indices;
+
+  /// Faux quand le serveur tourne encore en mode règles seules : l'écran le
+  /// signale plutôt que de laisser croire à une analyse par le modèle.
+  final bool analyseMl;
+
+  const AnalyseVigie({
+    required this.score,
+    required this.niveau,
+    required this.indices,
+    required this.analyseMl,
+  });
+
+  factory AnalyseVigie.depuisJson(Map<String, dynamic> json) => AnalyseVigie(
+        score: j.entier(json['score']),
+        niveau: NiveauRisque.depuisApi(json['niveau_risque']),
+        indices: j.listeObjets(json['indices'], IndiceVigie.depuisJson),
+        analyseMl: j.booleen(json['analyse_ml']),
+      );
+
+  static const vide = AnalyseVigie(
+    score: 0,
+    niveau: NiveauRisque.faible,
+    indices: [],
+    analyseMl: false,
+  );
+}
+
 /// Résultat d'une session d'écoute, scoré par le serveur.
 class SessionVigie {
   final int id;

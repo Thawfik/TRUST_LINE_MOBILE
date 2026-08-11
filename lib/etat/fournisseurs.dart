@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/client_api.dart';
+import '../core/consentement_vigie.dart';
+import '../core/filtrage_appels.dart';
 import '../core/identite_appareil.dart';
 import '../donnees/depots/depot_analyse.dart';
 import '../donnees/depots/depot_appareil.dart';
@@ -26,6 +28,18 @@ final identiteProvider = Provider<IdentiteAppareil>(
 
 final clientApiProvider = Provider<ClientApi>(
   (ref) => ClientApi(ref.watch(identiteProvider)),
+);
+
+/// Surchargé au démarrage comme [identiteProvider] : le Mode Vigie doit
+/// connaître le choix de l'utilisateur avant d'écouter quoi que ce soit.
+final consentementVigieProvider = Provider<ConsentementVigie>(
+  (ref) => throw UnimplementedError('consentementVigieProvider doit être surchargé'),
+);
+
+/// Filtrage d'appels natif. Passe par un provider pour que les tests puissent
+/// simuler un appel entrant sans dépendre d'Android.
+final filtrageAppelsProvider = Provider<FiltrageAppels>(
+  (ref) => FiltrageAppels.instance,
 );
 
 // --- Dépôts ---------------------------------------------------------------

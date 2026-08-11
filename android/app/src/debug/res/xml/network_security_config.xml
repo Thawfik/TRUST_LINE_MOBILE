@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Développement uniquement : le backend Django tourne en HTTP sur le réseau
+  local. Depuis Android 9 (API 28) le trafic en clair est refusé par défaut,
+  d'où cette dérogation limitée aux hôtes de développement.
+
+  Ce fichier vit dans src/debug/ : il n'est PAS embarqué dans les builds
+  release, qui restent en HTTPS obligatoire.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- PC de développement sur le Wi-Fi local (téléphone physique). -->
+        <domain includeSubdomains="false">10.127.93.86</domain>
+        <!-- Machine hôte vue depuis l'émulateur Android. -->
+        <domain includeSubdomains="false">10.0.2.2</domain>
+        <!-- Boucle locale (tests sur la machine elle-même). -->
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">localhost</domain>
+    </domain-config>
+</network-security-config>

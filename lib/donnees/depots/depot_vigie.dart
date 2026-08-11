@@ -13,6 +13,16 @@ class DepotVigie {
     return CatalogueVigie.depuisJson(json);
   }
 
+  /// Soumet la transcription accumulée au modèle entraîné.
+  ///
+  /// À n'appeler qu'après consentement explicite : c'est le seul appel du Mode
+  /// Vigie qui transmet des paroles. Le serveur l'analyse en mémoire sans
+  /// jamais l'écrire en base (voir `apps/vigie/services.py`).
+  Future<AnalyseVigie> analyserTranscription(String texte) async {
+    final json = await _api.post('/vigie/analyser/', corps: {'texte': texte});
+    return AnalyseVigie.depuisJson(json);
+  }
+
   /// Envoie le résultat d'une session : uniquement les codes des signaux
   /// détectés, jamais les mots entendus.
   Future<SessionVigie> enregistrerSession({
