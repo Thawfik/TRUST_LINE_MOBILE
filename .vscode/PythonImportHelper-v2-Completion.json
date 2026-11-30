@@ -1,0 +1,403 @@
+[
+    {
+        "label": "lldb",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "lldb",
+        "description": "lldb",
+        "detail": "lldb",
+        "documentation": {}
+    },
+    {
+        "label": "annotations",
+        "importPath": "__future__",
+        "description": "__future__",
+        "isExtraImport": true,
+        "detail": "__future__",
+        "documentation": {}
+    },
+    {
+        "label": "annotations",
+        "importPath": "__future__",
+        "description": "__future__",
+        "isExtraImport": true,
+        "detail": "__future__",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Path",
+        "importPath": "pathlib",
+        "description": "pathlib",
+        "isExtraImport": true,
+        "detail": "pathlib",
+        "documentation": {}
+    },
+    {
+        "label": "Image",
+        "importPath": "PIL",
+        "description": "PIL",
+        "isExtraImport": true,
+        "detail": "PIL",
+        "documentation": {}
+    },
+    {
+        "label": "Image",
+        "importPath": "PIL",
+        "description": "PIL",
+        "isExtraImport": true,
+        "detail": "PIL",
+        "documentation": {}
+    },
+    {
+        "label": "ImageDraw",
+        "importPath": "PIL",
+        "description": "PIL",
+        "isExtraImport": true,
+        "detail": "PIL",
+        "documentation": {}
+    },
+    {
+        "label": "rendu",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "rendu",
+        "description": "rendu",
+        "detail": "rendu",
+        "documentation": {}
+    },
+    {
+        "label": "ENCRES_CLAIRES",
+        "importPath": "rendu",
+        "description": "rendu",
+        "isExtraImport": true,
+        "detail": "rendu",
+        "documentation": {}
+    },
+    {
+        "label": "ENCRES_ORIGINE",
+        "importPath": "rendu",
+        "description": "rendu",
+        "isExtraImport": true,
+        "detail": "rendu",
+        "documentation": {}
+    },
+    {
+        "label": "ENCRES_PLEINES",
+        "importPath": "rendu",
+        "description": "rendu",
+        "isExtraImport": true,
+        "detail": "rendu",
+        "documentation": {}
+    },
+    {
+        "label": "carre",
+        "importPath": "rendu",
+        "description": "rendu",
+        "isExtraImport": true,
+        "detail": "rendu",
+        "documentation": {}
+    },
+    {
+        "label": "ecusson",
+        "importPath": "rendu",
+        "description": "rendu",
+        "isExtraImport": true,
+        "detail": "rendu",
+        "documentation": {}
+    },
+    {
+        "label": "logo",
+        "importPath": "rendu",
+        "description": "rendu",
+        "isExtraImport": true,
+        "detail": "rendu",
+        "documentation": {}
+    },
+    {
+        "label": "numpy",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "numpy",
+        "description": "numpy",
+        "detail": "numpy",
+        "documentation": {}
+    },
+    {
+        "label": "handle_new_rx_page",
+        "kind": 2,
+        "importPath": "ios.Flutter.ephemeral.flutter_lldb_helper",
+        "description": "ios.Flutter.ephemeral.flutter_lldb_helper",
+        "peekOfCode": "def handle_new_rx_page(frame: lldb.SBFrame, bp_loc, extra_args, intern_dict):\n    \"\"\"Intercept NOTIFY_DEBUGGER_ABOUT_RX_PAGES and touch the pages.\"\"\"\n    base = frame.register[\"x0\"].GetValueAsAddress()\n    page_len = frame.register[\"x1\"].GetValueAsUnsigned()\n    # Note: NOTIFY_DEBUGGER_ABOUT_RX_PAGES will check contents of the\n    # first page to see if handled it correctly. This makes diagnosing\n    # misconfiguration (e.g. missing breakpoint) easier.\n    data = bytearray(page_len)\n    data[0:8] = b'IHELPED!'\n    error = lldb.SBError()",
+        "detail": "ios.Flutter.ephemeral.flutter_lldb_helper",
+        "documentation": {}
+    },
+    {
+        "label": "ecrire",
+        "kind": 2,
+        "importPath": "tool.marque.generer",
+        "description": "tool.marque.generer",
+        "peekOfCode": "def ecrire(image: Image.Image, chemin: Path, opaque: bool = False) -> None:\n    chemin.parent.mkdir(parents=True, exist_ok=True)\n    if opaque:\n        fond = Image.new(\"RGB\", image.size, FOND_PLAT)\n        fond.paste(image, (0, 0), image)\n        image = fond\n    image.save(chemin)\n    print(\" \", chemin.relative_to(PROJET), image.size)\n# --------------------------------------------------------------------------\n# Ressources Flutter",
+        "detail": "tool.marque.generer",
+        "documentation": {}
+    },
+    {
+        "label": "assets_flutter",
+        "kind": 2,
+        "importPath": "tool.marque.generer",
+        "description": "tool.marque.generer",
+        "peekOfCode": "def assets_flutter() -> None:\n    print(\"assets Flutter\")\n    base = PROJET / \"assets\" / \"marque\"\n    ecrire(ecusson(512), base / \"ecusson.png\")\n    ecrire(ecusson(512, ENCRES_CLAIRES), base / \"ecusson_clair.png\")\n    ecrire(logo(320), base / \"logo.png\")\n    ecrire(logo(320, ENCRES_CLAIRES), base / \"logo_clair.png\")\n# --------------------------------------------------------------------------\n# Android\n# --------------------------------------------------------------------------",
+        "detail": "tool.marque.generer",
+        "documentation": {}
+    },
+    {
+        "label": "android",
+        "kind": 2,
+        "importPath": "tool.marque.generer",
+        "description": "tool.marque.generer",
+        "peekOfCode": "def android() -> None:\n    print(\"Android\")\n    res = PROJET / \"android\" / \"app\" / \"src\" / \"main\" / \"res\"\n    for densite, k in DENSITES.items():\n        # Icone heritee (Android < 8) : tuile arrondie, ecusson clair dessus.\n        cote = round(48 * k)\n        ecrire(\n            carre(ecusson(round(cote * 0.62), ENCRES_CLAIRES), cote,\n                  fond=FOND_ICONE, rayon=0.22),\n            res / f\"mipmap-{densite}\" / \"ic_launcher.png\",",
+        "detail": "tool.marque.generer",
+        "documentation": {}
+    },
+    {
+        "label": "ios",
+        "kind": 2,
+        "importPath": "tool.marque.generer",
+        "description": "tool.marque.generer",
+        "peekOfCode": "def ios() -> None:\n    print(\"iOS\")\n    xcassets = PROJET / \"ios\" / \"Runner\" / \"Assets.xcassets\"\n    for nom, cote in ICONES_IOS.items():\n        # iOS applique lui-meme le masque arrondi : l'icone reste carree et\n        # opaque, sans canal alpha.\n        ecrire(\n            carre(ecusson(round(cote * 0.62), ENCRES_CLAIRES), cote, fond=FOND_ICONE),\n            xcassets / \"AppIcon.appiconset\" / nom,\n            opaque=True,",
+        "detail": "tool.marque.generer",
+        "documentation": {}
+    },
+    {
+        "label": "web",
+        "kind": 2,
+        "importPath": "tool.marque.generer",
+        "description": "tool.marque.generer",
+        "peekOfCode": "def web() -> None:\n    print(\"Web\")\n    base = PROJET / \"web\"\n    ecrire(carre(ecusson(26, ENCRES_CLAIRES), 32, fond=FOND_ICONE, rayon=0.22),\n           base / \"favicon.png\")\n    for cote in (192, 512):\n        ecrire(\n            carre(ecusson(round(cote * 0.62), ENCRES_CLAIRES), cote,\n                  fond=FOND_ICONE, rayon=0.22),\n            base / \"icons\" / f\"Icon-{cote}.png\",",
+        "detail": "tool.marque.generer",
+        "documentation": {}
+    },
+    {
+        "label": "PROJET",
+        "kind": 5,
+        "importPath": "tool.marque.generer",
+        "description": "tool.marque.generer",
+        "peekOfCode": "PROJET = Path(__file__).resolve().parents[2]\n# Fond des icones : le meme degre d'encre que l'en-tete de l'application.\nFOND_ICONE = ((17, 44, 77), (9, 26, 48))\nFOND_PLAT = (11, 31, 58)\n# Densites Android et leur facteur par rapport au mdpi.\nDENSITES = {\"mdpi\": 1, \"hdpi\": 1.5, \"xhdpi\": 2, \"xxhdpi\": 3, \"xxxhdpi\": 4}\n# Largeur du verrou sur les ecrans de lancement natifs, en dp / points. La\n# meme valeur est reprise cote Flutter (`largeurVerrouLancement`) : le logo ne\n# bouge donc pas au passage du splash systeme a l'ecran de demarrage.\nLARGEUR_LANCEMENT = 220",
+        "detail": "tool.marque.generer",
+        "documentation": {}
+    },
+    {
+        "label": "FOND_ICONE",
+        "kind": 5,
+        "importPath": "tool.marque.generer",
+        "description": "tool.marque.generer",
+        "peekOfCode": "FOND_ICONE = ((17, 44, 77), (9, 26, 48))\nFOND_PLAT = (11, 31, 58)\n# Densites Android et leur facteur par rapport au mdpi.\nDENSITES = {\"mdpi\": 1, \"hdpi\": 1.5, \"xhdpi\": 2, \"xxhdpi\": 3, \"xxxhdpi\": 4}\n# Largeur du verrou sur les ecrans de lancement natifs, en dp / points. La\n# meme valeur est reprise cote Flutter (`largeurVerrouLancement`) : le logo ne\n# bouge donc pas au passage du splash systeme a l'ecran de demarrage.\nLARGEUR_LANCEMENT = 220\ndef ecrire(image: Image.Image, chemin: Path, opaque: bool = False) -> None:\n    chemin.parent.mkdir(parents=True, exist_ok=True)",
+        "detail": "tool.marque.generer",
+        "documentation": {}
+    },
+    {
+        "label": "FOND_PLAT",
+        "kind": 5,
+        "importPath": "tool.marque.generer",
+        "description": "tool.marque.generer",
+        "peekOfCode": "FOND_PLAT = (11, 31, 58)\n# Densites Android et leur facteur par rapport au mdpi.\nDENSITES = {\"mdpi\": 1, \"hdpi\": 1.5, \"xhdpi\": 2, \"xxhdpi\": 3, \"xxxhdpi\": 4}\n# Largeur du verrou sur les ecrans de lancement natifs, en dp / points. La\n# meme valeur est reprise cote Flutter (`largeurVerrouLancement`) : le logo ne\n# bouge donc pas au passage du splash systeme a l'ecran de demarrage.\nLARGEUR_LANCEMENT = 220\ndef ecrire(image: Image.Image, chemin: Path, opaque: bool = False) -> None:\n    chemin.parent.mkdir(parents=True, exist_ok=True)\n    if opaque:",
+        "detail": "tool.marque.generer",
+        "documentation": {}
+    },
+    {
+        "label": "DENSITES",
+        "kind": 5,
+        "importPath": "tool.marque.generer",
+        "description": "tool.marque.generer",
+        "peekOfCode": "DENSITES = {\"mdpi\": 1, \"hdpi\": 1.5, \"xhdpi\": 2, \"xxhdpi\": 3, \"xxxhdpi\": 4}\n# Largeur du verrou sur les ecrans de lancement natifs, en dp / points. La\n# meme valeur est reprise cote Flutter (`largeurVerrouLancement`) : le logo ne\n# bouge donc pas au passage du splash systeme a l'ecran de demarrage.\nLARGEUR_LANCEMENT = 220\ndef ecrire(image: Image.Image, chemin: Path, opaque: bool = False) -> None:\n    chemin.parent.mkdir(parents=True, exist_ok=True)\n    if opaque:\n        fond = Image.new(\"RGB\", image.size, FOND_PLAT)\n        fond.paste(image, (0, 0), image)",
+        "detail": "tool.marque.generer",
+        "documentation": {}
+    },
+    {
+        "label": "LARGEUR_LANCEMENT",
+        "kind": 5,
+        "importPath": "tool.marque.generer",
+        "description": "tool.marque.generer",
+        "peekOfCode": "LARGEUR_LANCEMENT = 220\ndef ecrire(image: Image.Image, chemin: Path, opaque: bool = False) -> None:\n    chemin.parent.mkdir(parents=True, exist_ok=True)\n    if opaque:\n        fond = Image.new(\"RGB\", image.size, FOND_PLAT)\n        fond.paste(image, (0, 0), image)\n        image = fond\n    image.save(chemin)\n    print(\" \", chemin.relative_to(PROJET), image.size)\n# --------------------------------------------------------------------------",
+        "detail": "tool.marque.generer",
+        "documentation": {}
+    },
+    {
+        "label": "ICONES_IOS",
+        "kind": 5,
+        "importPath": "tool.marque.generer",
+        "description": "tool.marque.generer",
+        "peekOfCode": "ICONES_IOS = {\n    \"Icon-App-20x20@1x.png\": 20,\n    \"Icon-App-20x20@2x.png\": 40,\n    \"Icon-App-20x20@3x.png\": 60,\n    \"Icon-App-29x29@1x.png\": 29,\n    \"Icon-App-29x29@2x.png\": 58,\n    \"Icon-App-29x29@3x.png\": 87,\n    \"Icon-App-40x40@1x.png\": 40,\n    \"Icon-App-40x40@2x.png\": 80,\n    \"Icon-App-40x40@3x.png\": 120,",
+        "detail": "tool.marque.generer",
+        "documentation": {}
+    },
+    {
+        "label": "ecusson",
+        "kind": 2,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "def ecusson(hauteur: int, encres=ENCRES_ORIGINE) -> Image.Image:\n    \"\"\"L'ecusson seul (plus haut que large), fond transparent.\"\"\"\n    return _rendre(BOITE_ECUSSON, hauteur, encres)\ndef logo(hauteur: int, encres=ENCRES_ORIGINE) -> Image.Image:\n    \"\"\"Le verrou complet : ecusson + TRUSTLINE + signature.\"\"\"\n    return _rendre(BOITE_LOGO, hauteur, encres)\ndef carre(image: Image.Image, cote: int, fond=None, rayon: float = 0.0) -> Image.Image:\n    \"\"\"Centre une image dans un carre, avec fond plein ou degrade optionnel.\"\"\"\n    if fond is None:\n        toile = Image.new(\"RGBA\", (cote, cote), (0, 0, 0, 0))",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "logo",
+        "kind": 2,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "def logo(hauteur: int, encres=ENCRES_ORIGINE) -> Image.Image:\n    \"\"\"Le verrou complet : ecusson + TRUSTLINE + signature.\"\"\"\n    return _rendre(BOITE_LOGO, hauteur, encres)\ndef carre(image: Image.Image, cote: int, fond=None, rayon: float = 0.0) -> Image.Image:\n    \"\"\"Centre une image dans un carre, avec fond plein ou degrade optionnel.\"\"\"\n    if fond is None:\n        toile = Image.new(\"RGBA\", (cote, cote), (0, 0, 0, 0))\n    elif isinstance(fond, tuple) and len(fond) == 2:\n        haut, bas = fond\n        rampe = np.linspace(0, 1, cote)[:, None]",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "carre",
+        "kind": 2,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "def carre(image: Image.Image, cote: int, fond=None, rayon: float = 0.0) -> Image.Image:\n    \"\"\"Centre une image dans un carre, avec fond plein ou degrade optionnel.\"\"\"\n    if fond is None:\n        toile = Image.new(\"RGBA\", (cote, cote), (0, 0, 0, 0))\n    elif isinstance(fond, tuple) and len(fond) == 2:\n        haut, bas = fond\n        rampe = np.linspace(0, 1, cote)[:, None]\n        pixels = np.stack(\n            [np.full((cote, cote), h * (1 - rampe) + b * rampe) for h, b in zip(haut, bas)]\n            + [np.full((cote, cote), 255.0)],",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "RACINE",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "RACINE = Path(__file__).resolve().parent\nSOURCE = RACINE / \"logo_source.png\"\n# Couleurs relevees dans le PNG d'origine.\nNOIR = (0, 0, 0)\nENCRE = (11, 31, 58)\nVERT = (32, 199, 122)\nBLANC = (255, 255, 255)\n# Boites de contenu mesurees dans la source (x0, y0, x1, y1), bornes hautes\n# exclues.\nBOITE_ECUSSON = (25, 218, 198, 427)",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "SOURCE",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "SOURCE = RACINE / \"logo_source.png\"\n# Couleurs relevees dans le PNG d'origine.\nNOIR = (0, 0, 0)\nENCRE = (11, 31, 58)\nVERT = (32, 199, 122)\nBLANC = (255, 255, 255)\n# Boites de contenu mesurees dans la source (x0, y0, x1, y1), bornes hautes\n# exclues.\nBOITE_ECUSSON = (25, 218, 198, 427)\nBOITE_LOGO = (25, 218, 602, 427)",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "NOIR",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "NOIR = (0, 0, 0)\nENCRE = (11, 31, 58)\nVERT = (32, 199, 122)\nBLANC = (255, 255, 255)\n# Boites de contenu mesurees dans la source (x0, y0, x1, y1), bornes hautes\n# exclues.\nBOITE_ECUSSON = (25, 218, 198, 427)\nBOITE_LOGO = (25, 218, 602, 427)\n# Le « T » de l'ecusson, en coordonnees source : c'est la seule encre sombre\n# situee a l'interieur de l'ecusson qui ne soit pas le contour.",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "ENCRE",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "ENCRE = (11, 31, 58)\nVERT = (32, 199, 122)\nBLANC = (255, 255, 255)\n# Boites de contenu mesurees dans la source (x0, y0, x1, y1), bornes hautes\n# exclues.\nBOITE_ECUSSON = (25, 218, 198, 427)\nBOITE_LOGO = (25, 218, 602, 427)\n# Le « T » de l'ecusson, en coordonnees source : c'est la seule encre sombre\n# situee a l'interieur de l'ecusson qui ne soit pas le contour.\nBOITES_T = ((60, 277, 121, 289), (83, 277, 98, 347))",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "VERT",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "VERT = (32, 199, 122)\nBLANC = (255, 255, 255)\n# Boites de contenu mesurees dans la source (x0, y0, x1, y1), bornes hautes\n# exclues.\nBOITE_ECUSSON = (25, 218, 198, 427)\nBOITE_LOGO = (25, 218, 602, 427)\n# Le « T » de l'ecusson, en coordonnees source : c'est la seule encre sombre\n# situee a l'interieur de l'ecusson qui ne soit pas le contour.\nBOITES_T = ((60, 277, 121, 289), (83, 277, 98, 347))\n# Le « L » vert, qui chevauche le fut du T.",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "BLANC",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "BLANC = (255, 255, 255)\n# Boites de contenu mesurees dans la source (x0, y0, x1, y1), bornes hautes\n# exclues.\nBOITE_ECUSSON = (25, 218, 198, 427)\nBOITE_LOGO = (25, 218, 602, 427)\n# Le « T » de l'ecusson, en coordonnees source : c'est la seule encre sombre\n# situee a l'interieur de l'ecusson qui ne soit pas le contour.\nBOITES_T = ((60, 277, 121, 289), (83, 277, 98, 347))\n# Le « L » vert, qui chevauche le fut du T.\nBOITES_L = ((104, 311, 117, 370), (104, 359, 146, 370))",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "BOITE_ECUSSON",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "BOITE_ECUSSON = (25, 218, 198, 427)\nBOITE_LOGO = (25, 218, 602, 427)\n# Le « T » de l'ecusson, en coordonnees source : c'est la seule encre sombre\n# situee a l'interieur de l'ecusson qui ne soit pas le contour.\nBOITES_T = ((60, 277, 121, 289), (83, 277, 98, 347))\n# Le « L » vert, qui chevauche le fut du T.\nBOITES_L = ((104, 311, 117, 370), (104, 359, 146, 370))\n# Facteur de sursechantillonnage du rendu.\nSS = 4\ndef _cartes() -> dict[str, np.ndarray]:",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "BOITE_LOGO",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "BOITE_LOGO = (25, 218, 602, 427)\n# Le « T » de l'ecusson, en coordonnees source : c'est la seule encre sombre\n# situee a l'interieur de l'ecusson qui ne soit pas le contour.\nBOITES_T = ((60, 277, 121, 289), (83, 277, 98, 347))\n# Le « L » vert, qui chevauche le fut du T.\nBOITES_L = ((104, 311, 117, 370), (104, 359, 146, 370))\n# Facteur de sursechantillonnage du rendu.\nSS = 4\ndef _cartes() -> dict[str, np.ndarray]:\n    \"\"\"Carte de couverture (0..1) de chaque encre, sur l'image source entiere.\"\"\"",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "BOITES_T",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "BOITES_T = ((60, 277, 121, 289), (83, 277, 98, 347))\n# Le « L » vert, qui chevauche le fut du T.\nBOITES_L = ((104, 311, 117, 370), (104, 359, 146, 370))\n# Facteur de sursechantillonnage du rendu.\nSS = 4\ndef _cartes() -> dict[str, np.ndarray]:\n    \"\"\"Carte de couverture (0..1) de chaque encre, sur l'image source entiere.\"\"\"\n    src = np.asarray(Image.open(SOURCE).convert(\"RGB\")).astype(float)\n    r, g, b = src[..., 0], src[..., 1], src[..., 2]\n    # Un pixel melange blanc + vert garde un ecart vert/rouge marque ; un",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "BOITES_L",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "BOITES_L = ((104, 311, 117, 370), (104, 359, 146, 370))\n# Facteur de sursechantillonnage du rendu.\nSS = 4\ndef _cartes() -> dict[str, np.ndarray]:\n    \"\"\"Carte de couverture (0..1) de chaque encre, sur l'image source entiere.\"\"\"\n    src = np.asarray(Image.open(SOURCE).convert(\"RGB\")).astype(float)\n    r, g, b = src[..., 0], src[..., 1], src[..., 2]\n    # Un pixel melange blanc + vert garde un ecart vert/rouge marque ; un\n    # melange blanc + encre non. Le seuil separe les deux familles bien avant\n    # la demi-couverture, seule zone qui compte apres seuillage.",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "SS",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "SS = 4\ndef _cartes() -> dict[str, np.ndarray]:\n    \"\"\"Carte de couverture (0..1) de chaque encre, sur l'image source entiere.\"\"\"\n    src = np.asarray(Image.open(SOURCE).convert(\"RGB\")).astype(float)\n    r, g, b = src[..., 0], src[..., 1], src[..., 2]\n    # Un pixel melange blanc + vert garde un ecart vert/rouge marque ; un\n    # melange blanc + encre non. Le seuil separe les deux familles bien avant\n    # la demi-couverture, seule zone qui compte apres seuillage.\n    est_vert = (g - r > 45) & (g - b > 25)\n    couverture_vert = np.clip((255.0 - r) / (255.0 - VERT[0]), 0, 1)",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "_CARTES",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "_CARTES = _cartes()\ndef _masque(carte: np.ndarray, boite, taille) -> Image.Image:\n    \"\"\"Agrandit une carte de couverture puis la reseuille.\"\"\"\n    x0, y0, x1, y1 = boite\n    decoupe = (carte[y0:y1, x0:x1] * 255).astype(np.uint8)\n    grand = Image.fromarray(decoupe, \"L\").resize(taille, Image.BICUBIC)\n    return Image.fromarray(\n        np.where(np.asarray(grand) >= 128, 255, 0).astype(np.uint8), \"L\"\n    )\ndef _rendre(boite, hauteur: int, encres: dict[str, tuple]) -> Image.Image:",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "ENCRES_ORIGINE",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "ENCRES_ORIGINE = {\"noir\": NOIR, \"encre\": ENCRE, \"vert\": VERT}\nENCRES_CLAIRES = {\"noir\": BLANC, \"encre\": BLANC, \"vert\": VERT}\nENCRES_PLEINES = {\"noir\": BLANC, \"encre\": BLANC, \"vert\": BLANC}\ndef ecusson(hauteur: int, encres=ENCRES_ORIGINE) -> Image.Image:\n    \"\"\"L'ecusson seul (plus haut que large), fond transparent.\"\"\"\n    return _rendre(BOITE_ECUSSON, hauteur, encres)\ndef logo(hauteur: int, encres=ENCRES_ORIGINE) -> Image.Image:\n    \"\"\"Le verrou complet : ecusson + TRUSTLINE + signature.\"\"\"\n    return _rendre(BOITE_LOGO, hauteur, encres)\ndef carre(image: Image.Image, cote: int, fond=None, rayon: float = 0.0) -> Image.Image:",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "ENCRES_CLAIRES",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "ENCRES_CLAIRES = {\"noir\": BLANC, \"encre\": BLANC, \"vert\": VERT}\nENCRES_PLEINES = {\"noir\": BLANC, \"encre\": BLANC, \"vert\": BLANC}\ndef ecusson(hauteur: int, encres=ENCRES_ORIGINE) -> Image.Image:\n    \"\"\"L'ecusson seul (plus haut que large), fond transparent.\"\"\"\n    return _rendre(BOITE_ECUSSON, hauteur, encres)\ndef logo(hauteur: int, encres=ENCRES_ORIGINE) -> Image.Image:\n    \"\"\"Le verrou complet : ecusson + TRUSTLINE + signature.\"\"\"\n    return _rendre(BOITE_LOGO, hauteur, encres)\ndef carre(image: Image.Image, cote: int, fond=None, rayon: float = 0.0) -> Image.Image:\n    \"\"\"Centre une image dans un carre, avec fond plein ou degrade optionnel.\"\"\"",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    },
+    {
+        "label": "ENCRES_PLEINES",
+        "kind": 5,
+        "importPath": "tool.marque.rendu",
+        "description": "tool.marque.rendu",
+        "peekOfCode": "ENCRES_PLEINES = {\"noir\": BLANC, \"encre\": BLANC, \"vert\": BLANC}\ndef ecusson(hauteur: int, encres=ENCRES_ORIGINE) -> Image.Image:\n    \"\"\"L'ecusson seul (plus haut que large), fond transparent.\"\"\"\n    return _rendre(BOITE_ECUSSON, hauteur, encres)\ndef logo(hauteur: int, encres=ENCRES_ORIGINE) -> Image.Image:\n    \"\"\"Le verrou complet : ecusson + TRUSTLINE + signature.\"\"\"\n    return _rendre(BOITE_LOGO, hauteur, encres)\ndef carre(image: Image.Image, cote: int, fond=None, rayon: float = 0.0) -> Image.Image:\n    \"\"\"Centre une image dans un carre, avec fond plein ou degrade optionnel.\"\"\"\n    if fond is None:",
+        "detail": "tool.marque.rendu",
+        "documentation": {}
+    }
+]
